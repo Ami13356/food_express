@@ -87,6 +87,9 @@
         "aminatacisse:migration": [
             "@php bin/console make:migration",
             "@php bin/console doctrine:migrations:migrate --no-interaction"
+        ],
+        "aminatacisse:schema:validate": [
+            "@php bin/console doctrine:schema:validate"
         ]
     },
     "require-dev": {
