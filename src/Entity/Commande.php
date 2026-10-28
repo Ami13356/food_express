@@ -16,9 +16,7 @@ class Commande
     #[ORM\Column]
     private ?\DateTime $dateCommande = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $statut = null;
-
+    
     #[ORM\Column(length: 255)]
     private ?string $adresseLivraison = null;
 
@@ -46,17 +44,7 @@ class Commande
         return $this;
     }
 
-    public function getStatut(): ?string
-    {
-        return $this->statut;
-    }
-
-    public function setStatut(string $statut): static
-    {
-        $this->statut = $statut;
-
-        return $this;
-    }
+    
 
     public function getAdresseLivraison(): ?string
     {
