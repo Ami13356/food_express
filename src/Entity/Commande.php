@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\StatutCommande;
 use App\Repository\CommandeRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -26,6 +27,9 @@ class Commande
     #[ORM\ManyToOne(inversedBy: 'commandes')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $client = null;
+
+    #[ORM\Column(enumType: StatutCommande::class)]
+    private ?StatutCommande $statutCommande = null;
 
     public function getId(): ?int
     {
@@ -78,6 +82,18 @@ class Commande
     public function setClient(?User $client): static
     {
         $this->client = $client;
+
+        return $this;
+    }
+
+    public function getStatutCommande(): ?StatutCommande
+    {
+        return $this->statutCommande;
+    }
+
+    public function setStatutCommande(StatutCommande $statutCommande): static
+    {
+        $this->statutCommande = $statutCommande;
 
         return $this;
     }
