@@ -90,6 +90,9 @@
         ],
         "aminatacisse:schema:validate": [
             "@php bin/console doctrine:schema:validate"
+        ],
+        "aminatacisse:fixtures:load": [
+            "@php bin/console doctrine:fixtures:load --no-interaction"
         ]
     },
     "require-dev": {
