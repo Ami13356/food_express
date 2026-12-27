@@ -7,7 +7,11 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Catégorie commune à tous les restaurants, gérée par l'administrateur.
+ */
 #[ORM\Entity(repositoryClass: CategorieRepositoryImpl::class)]
+#[ORM\UniqueConstraint(name: 'UNIQ_CATEGORIE_NOM', fields: ['nom'])]
 class Categorie
 {
     #[ORM\Id]
@@ -15,12 +19,8 @@ class Categorie
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 100)]
     private ?string $nom = null;
-
-    #[ORM\ManyToOne(inversedBy: 'categories')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?User $gestionnaire = null;
 
     /**
      * @var Collection<int, Plat>
@@ -50,18 +50,6 @@ class Categorie
         return $this;
     }
 
-    public function getGestionnaire(): ?User
-    {
-        return $this->gestionnaire;
-    }
-
-    public function setGestionnaire(?User $gestionnaire): static
-    {
-        $this->gestionnaire = $gestionnaire;
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, Plat>
      */
@@ -82,12 +70,7 @@ class Categorie
 
     public function removePlat(Plat $plat): static
     {
-        if ($this->plats->removeElement($plat)) {
-            // set the owning side to null (unless already changed)
-            if ($plat->getCategorie() === $this) {
-                $plat->setCategorie(null);
-            }
-        }
+        $this->plats->removeElement($plat);
 
         return $this;
     }
