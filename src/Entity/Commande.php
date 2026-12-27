@@ -3,12 +3,12 @@
 namespace App\Entity;
 
 use App\Enum\StatutCommande;
-use App\Repository\CommandeRepository;
+use App\Repository\Impl\CommandeRepositoryImpl;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CommandeRepository::class)]
+#[ORM\Entity(repositoryClass: CommandeRepositoryImpl::class)]
 class Commande
 {
     #[ORM\Id]

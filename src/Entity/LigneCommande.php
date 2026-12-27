@@ -2,10 +2,10 @@
 
 namespace App\Entity;
 
-use App\Repository\LigneCommandeRepository;
+use App\Repository\Impl\LigneCommandeRepositoryImpl;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: LigneCommandeRepository::class)]
+#[ORM\Entity(repositoryClass: LigneCommandeRepositoryImpl::class)]
 class LigneCommande
 {
     #[ORM\Id]
