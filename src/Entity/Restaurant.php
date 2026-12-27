@@ -2,14 +2,19 @@
 
 namespace App\Entity;
 
-use App\Repository\RestaurantRepository;
+use App\Enum\TypeRestaurant;
+use App\Repository\Impl\RestaurantRepositoryImpl;
+use App\Trait\DateTimeTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: RestaurantRepository::class)]
+#[ORM\Entity(repositoryClass: RestaurantRepositoryImpl::class)]
+#[ORM\HasLifecycleCallbacks]
 class Restaurant
 {
+    use DateTimeTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -21,11 +26,25 @@ class Restaurant
     #[ORM\Column(length: 255)]
     private ?string $adresse = null;
 
+    #[ORM\Column(length: 20)]
+    private ?string $telephone = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $description = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $image = null;
+
+    #[ORM\Column(enumType: TypeRestaurant::class)]
+    private TypeRestaurant $type = TypeRestaurant::RESTAURANT;
+
+    /** Le restaurant accepte-t-il des commandes en ce moment ? */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $isOuvert = true;
+
+    /** Badge « Vérifiée » donné par l'administrateur (hygiène, photos réelles). */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isVerifie = false;
 
     #[ORM\ManyToOne(inversedBy: 'restaurants')]
     #[ORM\JoinColumn(nullable: false)]
@@ -34,12 +53,19 @@ class Restaurant
     /**
      * @var Collection<int, Plat>
      */
-    #[ORM\OneToMany(targetEntity: Plat::class, mappedBy: 'restaurant')]
+    #[ORM\OneToMany(targetEntity: Plat::class, mappedBy: 'restaurant', orphanRemoval: true)]
     private Collection $plats;
+
+    /**
+     * @var Collection<int, Commande>
+     */
+    #[ORM\OneToMany(targetEntity: Commande::class, mappedBy: 'restaurant')]
+    private Collection $commandes;
 
     public function __construct()
     {
         $this->plats = new ArrayCollection();
+        $this->commandes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -71,6 +97,18 @@ class Restaurant
         return $this;
     }
 
+    public function getTelephone(): ?string
+    {
+        return $this->telephone;
+    }
+
+    public function setTelephone(string $telephone): static
+    {
+        $this->telephone = $telephone;
+
+        return $this;
+    }
+
     public function getDescription(): ?string
     {
         return $this->description;
@@ -91,6 +129,42 @@ class Restaurant
     public function setImage(?string $image): static
     {
         $this->image = $image;
+
+        return $this;
+    }
+
+    public function getType(): TypeRestaurant
+    {
+        return $this->type;
+    }
+
+    public function setType(TypeRestaurant $type): static
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function isOuvert(): bool
+    {
+        return $this->isOuvert;
+    }
+
+    public function setIsOuvert(bool $isOuvert): static
+    {
+        $this->isOuvert = $isOuvert;
+
+        return $this;
+    }
+
+    public function isVerifie(): bool
+    {
+        return $this->isVerifie;
+    }
+
+    public function setIsVerifie(bool $isVerifie): static
+    {
+        $this->isVerifie = $isVerifie;
 
         return $this;
     }
@@ -127,13 +201,16 @@ class Restaurant
 
     public function removePlat(Plat $plat): static
     {
-        if ($this->plats->removeElement($plat)) {
-            // set the owning side to null (unless already changed)
-            if ($plat->getRestaurant() === $this) {
-                $plat->setRestaurant(null);
-            }
-        }
+        $this->plats->removeElement($plat);
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, Commande>
+     */
+    public function getCommandes(): Collection
+    {
+        return $this->commandes;
     }
 }

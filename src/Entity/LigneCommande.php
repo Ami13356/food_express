@@ -2,10 +2,10 @@
 
 namespace App\Entity;
 
-use App\Repository\LigneCommandeRepository;
+use App\Repository\Impl\LigneCommandeRepositoryImpl;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: LigneCommandeRepository::class)]
+#[ORM\Entity(repositoryClass: LigneCommandeRepositoryImpl::class)]
 class LigneCommande
 {
     #[ORM\Id]
@@ -16,8 +16,9 @@ class LigneCommande
     #[ORM\Column]
     private ?int $quantite = null;
 
+    /** Prix unitaire en FCFA, figé au moment de la commande (RG-03). */
     #[ORM\Column]
-    private ?float $prixUnitaire = null;
+    private ?int $prixUnitaire = null;
 
     #[ORM\ManyToOne(inversedBy: 'ligneCommandes')]
     #[ORM\JoinColumn(nullable: false)]
@@ -44,12 +45,12 @@ class LigneCommande
         return $this;
     }
 
-    public function getPrixUnitaire(): ?float
+    public function getPrixUnitaire(): ?int
     {
         return $this->prixUnitaire;
     }
 
-    public function setPrixUnitaire(float $prixUnitaire): static
+    public function setPrixUnitaire(int $prixUnitaire): static
     {
         $this->prixUnitaire = $prixUnitaire;
 

@@ -2,15 +2,19 @@
 
 namespace App\Entity;
 
-use App\Repository\PlatRepository;
+use App\Repository\Impl\PlatRepositoryImpl;
+use App\Trait\DateTimeTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: PlatRepository::class)]
+#[ORM\Entity(repositoryClass: PlatRepositoryImpl::class)]
+#[ORM\HasLifecycleCallbacks]
 class Plat
 {
+    use DateTimeTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -19,19 +23,24 @@ class Plat
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
+    /** Prix en FCFA (entier, jamais de float pour de l'argent). */
     #[ORM\Column]
-    private ?float $prix = null;
+    private ?int $prix = null;
 
-    #[ORM\Column(type: Types::TEXT)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\Column]
-    private ?bool $isDisponible = null;
+    #[ORM\Column(options: ['default' => true])]
+    private bool $isDisponible = true;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isPlatDuJour = false;
 
     #[ORM\ManyToOne(inversedBy: 'plats')]
+    #[ORM\JoinColumn(nullable: false)]
     private ?Restaurant $restaurant = null;
 
     #[ORM\ManyToOne(inversedBy: 'plats')]
@@ -66,12 +75,12 @@ class Plat
         return $this;
     }
 
-    public function getPrix(): ?float
+    public function getPrix(): ?int
     {
         return $this->prix;
     }
 
-    public function setPrix(float $prix): static
+    public function setPrix(int $prix): static
     {
         $this->prix = $prix;
 
@@ -83,7 +92,7 @@ class Plat
         return $this->description;
     }
 
-    public function setDescription(string $description): static
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -95,14 +104,14 @@ class Plat
         return $this->image;
     }
 
-    public function setImage(string $image): static
+    public function setImage(?string $image): static
     {
         $this->image = $image;
 
         return $this;
     }
 
-    public function isDisponible(): ?bool
+    public function isDisponible(): bool
     {
         return $this->isDisponible;
     }
@@ -110,6 +119,18 @@ class Plat
     public function setIsDisponible(bool $isDisponible): static
     {
         $this->isDisponible = $isDisponible;
+
+        return $this;
+    }
+
+    public function isPlatDuJour(): bool
+    {
+        return $this->isPlatDuJour;
+    }
+
+    public function setIsPlatDuJour(bool $isPlatDuJour): static
+    {
+        $this->isPlatDuJour = $isPlatDuJour;
 
         return $this;
     }
@@ -144,27 +165,5 @@ class Plat
     public function getLigneCommandes(): Collection
     {
         return $this->ligneCommandes;
-    }
-
-    public function addLigneCommande(LigneCommande $ligneCommande): static
-    {
-        if (!$this->ligneCommandes->contains($ligneCommande)) {
-            $this->ligneCommandes->add($ligneCommande);
-            $ligneCommande->setPlat($this);
-        }
-
-        return $this;
-    }
-
-    public function removeLigneCommande(LigneCommande $ligneCommande): static
-    {
-        if ($this->ligneCommandes->removeElement($ligneCommande)) {
-            // set the owning side to null (unless already changed)
-            if ($ligneCommande->getPlat() === $this) {
-                $ligneCommande->setPlat(null);
-            }
-        }
-
-        return $this;
     }
 }
